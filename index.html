@@ -174,6 +174,7 @@ body.live #sk,body.live .tm,body.live #pv,body.live #nx,body.live #bk,body.live 
   <div id="rl"></div>
  </section>
  <section class="v" id="v-fav" hidden><div id="fl"></div></section>
+<section class="v" id="v-dl" hidden><div id="dlz"></div></section>
  <section class="v" id="v-hist" hidden>
   <h1><span>سجل الاستماع</span><button id="hclr" class="sm" hidden>مسح الكل</button></h1>
   <div class="card st" id="st"></div>
@@ -192,7 +193,7 @@ body.live #sk,body.live .tm,body.live #pv,body.live #nx,body.live #bk,body.live 
  <button data-tab="rec" data-ic="users" aria-label="القراء"></button>
  <button data-tab="hist" data-ic="clock" aria-label="سجل الاستماع"></button>
  <button data-tab="fav" data-ic="star" aria-label="المفضلة"></button>
- <button data-tab="player" data-ic="disc" aria-label="المشغّل"></button>
+ <button data-tab="dl" data-ic="dl" aria-label="التحميلات"></button>
 </nav>
 
 <section class="sheet" id="pl">
@@ -365,7 +366,7 @@ async function dlStart(k,u,q){
  }catch(e){
   if(window.caches)caches.open(AUD).then(c=>c.delete(u)).catch(()=>{});
   toast(ctl.signal.aborted?'تم إلغاء التنزيل':(e==='space'||(e&&e.name==='QuotaExceededError'))?'المساحة المتاحة على الجهاز لا تكفي':'تعذر التنزيل — تحقق من الإنترنت')}
- DJ=null;dlUI();if(tab==='fav')render();updStorage()}
+ DJ=null;dlUI();if(tab==='dl')render();updStorage()}
 let BJ=null;
 const AY=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6]; // ayah counts per surah, only used to estimate the total size
 const mqs=()=>cur.m?[...avail(cur.m)].filter(n=>n>=1&&n<=114).sort((x,y)=>x-y):[];
@@ -382,7 +383,7 @@ async function dlmBtn(){
  if(BJ){BJ.stop=1;if(DJ)DJ.ctl.abort();return}
  const L=mqs(),todo=L.filter(n=>!S.dl[dlk(cur.m,n)]);
  if(!L.length)return;
- if(!todo.length){menu('حذف تنزيلات المصحف لهذا القارئ؟',[['نعم، احذف',()=>{L.forEach(n=>dlDel(dlk(cur.m,n)));dlUI();updStorage();if(tab==='fav')render()}],['إلغاء',()=>{}]]);return}
+ if(!todo.length){menu('حذف تنزيلات المصحف لهذا القارئ؟',[['نعم، احذف',()=>{L.forEach(n=>dlDel(dlk(cur.m,n)));dlUI();updStorage();if(tab==='dl')render()}],['إلغاء',()=>{}]]);return}
  if(!navigator.onLine){toast('لا يوجد اتصال بالإنترنت');return}
  if(DJ){toast('يوجد تنزيل جارٍ بالفعل');return}
  const m=cur.m,r=cur.r;let est=0;
@@ -427,7 +428,7 @@ function mxStop(){MX=null;mxUI();toast('تم إيقاف وضع القراء ال
 function dlBtn(){
  if(!cur.m)return;const k=key();
  if(DJ&&DJ.k===k){DJ.ctl.abort();return}
- if(S.dl[k]){menu('حذف التنزيل؟',[['نعم، احذف',()=>{dlDel(k);dlUI();updStorage();if(tab==='fav')render()}],['إلغاء',()=>{}]]);return}
+ if(S.dl[k]){menu('حذف التنزيل؟',[['نعم، احذف',()=>{dlDel(k);dlUI();updStorage();if(tab==='dl')render()}],['إلغاء',()=>{}]]);return}
  dlAsk()}
 
 const DC=[['#ff7a00','#e05a00'],['#e8553a','#c4411f'],['#7d8f62','#5f7046']]; // disc label colour per surah: orange / burnt red / olive
@@ -460,21 +461,50 @@ $$('.rr').forEach(e=>e.textContent=rn);
  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:nm,artist:rn,album:'القرآن الكريم',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}
  render();
 }
-function render(){({home,rec,fav,hist:histV})[tab]()}
+function render(){({home,rec,fav,dl:dlv,hist:histV})[tab]()}
 function home(){
  const q=$('#q').value.trim(),av=BM?mxAll():avail(br.m),same=BM?!!MX:cur.r&&br.r&&cur.r.id==br.r.id&&cur.m.id==br.m.id;
  $('#sl').innerHTML=N.map((s,i)=>[i+1,s]).filter(([id,s])=>av.has(id)&&(!q||match(s,q)||String(id)===q)).map(([id,s])=>{const k=BM?'':`${br.r.id}|${br.m.id}|${id}`,p=BM?0:S.pos[k],bits=[];if(p)bits.push('وصلت لـ '+fmt(p[0]));if(!BM&&S.dl[k])bits.push('محمّلة');return `<div class="card row${same&&cur.n==id?' cur':''}" data-n="${id}" tabindex="0"><span class="n">${id}</span><b>${!BM&&br.m&&br.m.ex&&br.m.ex.includes(id)?'ما تيسر من سورة ':''}${s}${bits.length?`<small>${bits.join(' · ')}</small>`:''}</b></div>`}).join('')||'<p class="mu c">لا توجد نتائج</p>';
+ if(!BM&&nz(q).trim().length>=3){const e=$('#sl');if(!e.querySelector('[data-n]'))e.innerHTML='';e.innerHTML+=ayHTML(q,av)}
 }
+/* search inside the ayat, then start the recitation from that ayah (needs ayah timings for the chosen reciter) */
+let AQ={q:'',res:null,busy:0},ayGo=null;
+function ayHTML(q,av){
+ const nq=nz(q).trim().replace(/\s+/g,' ');
+ if(AQ.q!==nq||!AQ.res&&!AQ.busy)return `<div class="sec">البحث في الآيات</div><div class="card row" data-aq="1" tabindex="0" role="button"><b>ابحث عن «${E(q)}» داخل الآيات<small>هتختار الآية وتتشغل من أولها بصوت القارئ</small></b></div>`;
+ if(AQ.busy)return '<div class="sec">البحث في الآيات</div><p class="mu c">جارٍ البحث…</p>';
+ const L=AQ.res.filter(x=>av.has(x.n)),more=AQ.res.length-L.length;
+ return `<div class="sec">نتائج البحث في الآيات${L.length?' ('+L.length.toLocaleString('ar-EG')+')':''}</div>`+(L.length?L.slice(0,40).map(x=>`<div class="card row" data-ay="${x.n}:${x.a}" tabindex="0"><span class="n">${x.a}</span><b>سورة ${N[x.n-1]} · آية ${x.a.toLocaleString('ar-EG')}<small style="white-space:normal;line-height:1.7">${E(x.t)}</small></b></div>`).join('')+(L.length>40?'<p class="mu c">اكتب كلمات أكتر لتضييق النتائج</p>':''):'<p class="mu c">لا توجد آيات مطابقة'+(more?' عند هذا القارئ':'')+'</p>')}
+async function ayFind(){
+ const q=$('#q').value.trim(),nq=nz(q).trim().replace(/\s+/g,' ');if(nq.length<3||AQ.busy)return;
+ if(!navigator.onLine){toast('لا يوجد اتصال بالإنترنت');return}
+ AQ={q:nq,res:null,busy:1};home();
+ try{const j=await(await fetch('https://api.alquran.cloud/v1/search/'+encodeURIComponent(nq)+'/all/quran-simple')).json();
+  const ms=(j.data&&j.data.matches)||[];AQ.res=ms.map(x=>({n:+x.surah.number,a:+x.numberInSurah,t:String(x.text)})).filter(x=>x.n>=1&&x.n<=114&&x.a>=1)}
+ catch(e){AQ={q:'',res:null,busy:0};toast('تعذر البحث — تحقق من الإنترنت');home();return}
+ AQ.busy=0;if(nz($('#q').value).trim().replace(/\s+/g,' ')===nq)home()}
+async function ayJump(){
+ const g=ayGo;if(!g||g.n!==cur.n||!cur.m)return;ayGo=null;
+ try{const rd=await readFor(cur.m);if(!rd)throw 0;const l=await tmGet(rd,g.n),f=tmFactor(l);if(f<=0)throw 0;
+  if(cur.n!==g.n)return;const x=l.find(z=>z.a===g.a);if(!x)throw 0;
+  a.currentTime=x.s/f;lc=a.currentTime;toast('من الآية '+g.a.toLocaleString('ar-EG'))}
+ catch(e){toast('توقيت الآيات غير متاح لهذا القارئ — شُغّلت السورة من بدايتها')}}
 function rec(){
  const q=$('#rq').value.trim();
  $('#rl').innerHTML=R.filter(r=>!q||match(r.name,q)).map(r=>`<div class="card row${br.r&&br.r.id==r.id?' cur':''}" data-r="${r.id}" tabindex="0"><b>${E(r.name)}<small>${r.moshaf.length>1?r.moshaf.length+' روايات':E(r.moshaf[0].name)}</small></b><button class="ib fv${S.fr.includes(r.id)?' on':''}" data-fr="${r.id}" aria-label="مفضلة">${ic('star')}</button></div>`).join('')||'<p class="mu c">تعذر تحميل القراء. تحقق من الإنترنت ثم أعد فتح التطبيق.</p>';
 }
+function dlv(){
+ const dls=Object.entries(S.dl).sort((x,y)=>y[1].t-x[1].t);
+ if(!dls.length){$('#dlz').innerHTML='<p class="mu c" style="margin-top:40px">لا توجد تحميلات بعد.<br>من المشغّل اضغط «تنزيل للاستماع بدون إنترنت».</p>';return}
+ const g=new Map();dls.forEach(([k,o])=>{const r=k.split('|')[0];if(!g.has(r))g.set(r,[]);g.get(r).push([k,o])});
+ let h=`<h1><span>التحميلات</span><button id="dlall" class="sm">حذف الكل</button></h1><p class="mu" style="margin:-6px 6px 14px;font-size:13px">${dls.length} سورة · ${mb(dls.reduce((s,[,o])=>s+o.s,0))} على هذا الجهاز</p>`;
+ g.forEach((l,r)=>{const x=R.find(y=>y.id==r);h+=`<div class="sec">${x?E(x.name):'قارئ'} · ${l.length.toLocaleString('ar-EG')} ${l.length<=10?'سور':'سورة'}</div>`+l.sort((a,b)=>+a[0].split('|')[2]-+b[0].split('|')[2]).map(([k,o])=>{const[,m,n]=k.split('|');return `<div class="card row" data-dl="${E(k)}" tabindex="0"><span class="n">${+n||0}</span><b>${sNm(fxm(x,m),n)}<small>${mb(o.s)}</small></b><button class="ib" data-dlrm="${E(k)}" aria-label="حذف التنزيل">${ic('trash')}</button></div>`}).join('')});
+ $('#dlz').innerHTML=h}
 function fav(){
  const fr=R.filter(r=>S.fr.includes(r.id));
  const ft=S.ft.map(k=>{const[r,m,n]=k.split('|'),x=R.find(y=>y.id==r);return x?`<div class="card row" data-ft="${k}" tabindex="0"><span class="n">${+n||0}</span><b>${sNm(fxm(x,m),n)}<small>${E(x.name)}</small></b><button class="ib fv on" data-ftrm="${k}" aria-label="إزالة">${ic('star')}</button></div>`:''}).join('');
- const dls=Object.entries(S.dl).sort((x,y)=>y[1].t-x[1].t);
- const dh=dls.length?`<h1><span>التحميلات</span><button id="dlall" class="sm">حذف الكل</button></h1><p class="mu" style="margin:-6px 6px 14px;font-size:13px">${dls.length} سورة · ${mb(dls.reduce((s,[,o])=>s+o.s,0))} على هذا الجهاز</p>`+dls.map(([k,o])=>{const[r,m,n]=k.split('|'),x=R.find(y=>y.id==r);return `<div class="card row" data-dl="${E(k)}" tabindex="0"><span class="n">${+n||0}</span><b>${sNm(fxm(x,m),n)}<small>${x?E(x.name)+' · ':''}${mb(o.s)}</small></b><button class="ib" data-dlrm="${E(k)}" aria-label="حذف التنزيل">${ic('trash')}</button></div>`}).join(''):'';
- $('#fl').innerHTML=(fr.length?'<h1>القراء المفضلون</h1>'+fr.map(r=>`<div class="card row" data-r="${r.id}" tabindex="0"><b>${E(r.name)}</b><button class="ib fv on" data-fr="${r.id}" aria-label="إزالة">${ic('star')}</button></div>`).join(''):'')+(ft?'<h1>التلاوات المفضلة</h1>'+ft:'')+dh||'<p class="mu c" style="margin-top:40px">لا توجد مفضلة بعد.<br>اضغط النجمة على قارئ أو تلاوة لإضافتها.</p>';
+
+ $('#fl').innerHTML=(fr.length?'<h1>القراء المفضلون</h1>'+fr.map(r=>`<div class="card row" data-r="${r.id}" tabindex="0"><b>${E(r.name)}</b><button class="ib fv on" data-fr="${r.id}" aria-label="إزالة">${ic('star')}</button></div>`).join(''):'')+(ft?'<h1>التلاوات المفضلة</h1>'+ft:'')||'<p class="mu c" style="margin-top:40px">لا توجد مفضلة بعد.<br>اضغط النجمة على قارئ أو تلاوة لإضافتها.</p>';
 }
 const dayLbl=t=>{const a=new Date();a.setHours(0,0,0,0);const d=Math.round((a-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'اليوم':d==1?'أمس':new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})};
 const tmLbl=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
@@ -526,6 +556,8 @@ document.addEventListener('click',e=>{
  if(t=g('[data-ft]')){const[r,m,n]=t.dataset.ft.split('|'),x=R.find(y=>y.id==r);if(x){setReciter(x,m);play(+n)}else toast('تعذر تحميل بيانات القارئ — تحقق من الإنترنت');return}
  if(t=g('[data-rad]')){playRadio(RDS[+t.dataset.rad]);return}
  if(t=g('[data-r]')){pickR(t.dataset.r);return}
+ if(t=g('[data-aq]')){ayFind();return}
+ if(t=g('[data-ay]')){const[n,x]=t.dataset.ay.split(':').map(Number);ayGo={n,a:x};play(n,true);return}
  if(t=g('[data-n]')){if(BM){MX={};MXE=0;if(mxGo(+t.dataset.n))openPl();return}play(+t.dataset.n);return}
  if(t=g('[data-tab]')){t.dataset.tab=='player'?openPl():go(t.dataset.tab);return}
  if(g('[data-close]')){closeL();return}
@@ -538,7 +570,7 @@ $('#q').oninput=home;$('#rq').oninput=rec;
 /* audio */
 a.onplay=()=>{document.body.classList.add('playing');lc=a.currentTime};
 a.onpause=()=>{document.body.classList.remove('playing');lc=null;savePos();save();if(newVer)setTimeout(()=>location.reload(),300)};
-a.onloadedmetadata=()=>{if(seekTo!=null){if(seekTo<a.duration-5)a.currentTime=seekTo;seekTo=null}lc=a.currentTime;prog()};
+a.onloadedmetadata=()=>{if(ayGo&&ayGo.n===cur.n){seekTo=null;lc=a.currentTime;prog();ayJump();return}if(seekTo!=null){if(seekTo<a.duration-5)a.currentTime=seekTo;seekTo=null}lc=a.currentTime;prog()};
 a.onseeking=()=>{lc=null};a.onseeked=()=>{lc=a.currentTime};
 a.onerror=()=>{if(MX&&!LV&&MXE<3){MXE++;mxGo(cur.n);return}if(LV&&LV.alt&&LV.alt.length){LV.url=LV.alt.shift();a.src=LV.url;a.play().catch(()=>{});return}toast(LV?'تعذر تشغيل الإذاعة — تحقق من الإنترنت':S.dl[pk]?'تعذر تشغيل الملف المحمّل':'تعذر التشغيل — تحقق من الإنترنت أو نزّل السورة للاستماع بدون نت')};
 a.addEventListener('playing',()=>{MXE=0});
