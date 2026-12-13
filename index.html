@@ -545,20 +545,20 @@ document.addEventListener('click',e=>{
  if(g('#hclr')){menu('مسح سجل الاستماع؟',[['نعم، امسح الكل',()=>{S.hs=[];save();render()}],['إلغاء',()=>{}]]);return}
  if(g('#dlall')){menu('حذف كل التنزيلات؟',[['نعم، احذف الكل',()=>{Object.keys(S.dl).forEach(dlDel);render();dlUI();updStorage()}],['إلغاء',()=>{}]]);return}
  if(t=g('[data-dlrm]')){dlDel(t.dataset.dlrm);render();dlUI();updStorage();return}
- if(t=g('[data-dl]')){const[r,m,n]=t.dataset.dl.split('|'),x=R.find(y=>y.id==r);if(x){setReciter(x,m);play(+n)}else toast('تعذر تحميل بيانات القارئ — تحقق من الإنترنت');return}
+ if(t=g('[data-dl]')){const[r,m,n]=t.dataset.dl.split('|'),x=R.find(y=>y.id==r);if(x){setReciter(x,m);play(+n);openPl()}else toast('تعذر تحميل بيانات القارئ — تحقق من الإنترنت');return}
  if(g('#dlm')){dlmBtn();return}
   if(g('#dl')){dlBtn();return}
   if(g('#mx')){mxOpen();return}
  if(t=g('[data-hrm]')){S.hs=S.hs.filter(x=>x.k!==t.dataset.hrm);save();render();return}
- if(t=g('[data-hs]')){const[r,m,n]=t.dataset.hs.split('|'),x=R.find(y=>y.id==r);if(x){setReciter(x,m);play(+n)}else toast('تعذر تحميل بيانات القارئ — تحقق من الإنترنت');return}
+ if(t=g('[data-hs]')){const[r,m,n]=t.dataset.hs.split('|'),x=R.find(y=>y.id==r);if(x){setReciter(x,m);play(+n);openPl()}else toast('تعذر تحميل بيانات القارئ — تحقق من الإنترنت');return}
  if(t=g('[data-fr]')){const i=+t.dataset.fr;S.fr=S.fr.includes(i)?S.fr.filter(x=>x!=i):[...S.fr,i];save();render();return}
  if(t=g('[data-ftrm]')){S.ft=S.ft.filter(x=>x!=t.dataset.ftrm);save();ui();return}
- if(t=g('[data-ft]')){const[r,m,n]=t.dataset.ft.split('|'),x=R.find(y=>y.id==r);if(x){setReciter(x,m);play(+n)}else toast('تعذر تحميل بيانات القارئ — تحقق من الإنترنت');return}
+ if(t=g('[data-ft]')){const[r,m,n]=t.dataset.ft.split('|'),x=R.find(y=>y.id==r);if(x){setReciter(x,m);play(+n);openPl()}else toast('تعذر تحميل بيانات القارئ — تحقق من الإنترنت');return}
  if(t=g('[data-rad]')){playRadio(RDS[+t.dataset.rad]);return}
  if(t=g('[data-r]')){pickR(t.dataset.r);return}
  if(t=g('[data-aq]')){ayFind();return}
- if(t=g('[data-ay]')){const[n,x]=t.dataset.ay.split(':').map(Number);ayGo={n,a:x};play(n,true);return}
- if(t=g('[data-n]')){if(BM){MX={};MXE=0;if(mxGo(+t.dataset.n))openPl();return}play(+t.dataset.n);return}
+ if(t=g('[data-ay]')){const[n,x]=t.dataset.ay.split(':').map(Number);ayGo={n,a:x};play(n,true);openPl();return}
+ if(t=g('[data-n]')){if(BM){MX={};MXE=0;if(mxGo(+t.dataset.n))openPl();return}play(+t.dataset.n);openPl();return}
  if(t=g('[data-tab]')){t.dataset.tab=='player'?openPl():go(t.dataset.tab);return}
  if(g('[data-close]')){closeL();return}
  if(g('#vw')||g('.pp')){tog();return}
